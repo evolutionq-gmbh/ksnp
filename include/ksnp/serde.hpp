@@ -754,6 +754,18 @@ public:
         , eof(false)
     {}
 
+    /** @brief Copy constructor. */
+    message_context(message_context const &) = delete;
+    /** @brief Move constructor. */
+    message_context(message_context &&)      = delete;
+
+    ~message_context() = default;
+
+    /** @brief Copy assignment operator. */
+    auto operator=(message_context const &) -> message_context & = delete;
+    /** @brief Move assignment operator. */
+    auto operator=(message_context &&) -> message_context &      = delete;
+
     /**
      * @brief Check if more data needs to be added before a message can be read.
      *
