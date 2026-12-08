@@ -250,9 +250,10 @@ auto server::process_message(message const &msg) -> std::optional<server_event>
                                   return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
                               }
                               this->client_capacity = msg.parameters->capacity;
-                              if (!this->in_shutdown) {
-                                  this->current_action = action::opening;
+                              if (this->in_shutdown) {
+                                  return std::nullopt;
                               }
+                              this->current_action = action::opening;
                               return ::ksnp_server_event_open_stream{
                                   .parameters = msg.parameters,
                               };
@@ -281,9 +282,10 @@ auto server::process_message(message const &msg) -> std::optional<server_event>
                               case stream_state::closed:
                                   return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
                               case stream_state::open:
-                                  if (!this->in_shutdown) {
-                                      this->current_action = action::suspending;
+                                  if (this->in_shutdown) {
+                                      return std::nullopt;
                                   }
+                                  this->current_action = action::suspending;
                                   return ::ksnp_server_event_suspend_stream{
                                       .timeout = msg.timeout,
                                   };
@@ -298,6 +300,9 @@ auto server::process_message(message const &msg) -> std::optional<server_event>
                               }
                           },
                           [this](::ksnp_msg_keep_alive_stream msg) -> std::optional<server_event> {
+                              if (this->in_shutdown) {
+                                  return std::nullopt;
+                              }
                               this->current_action = action::keep_alive;
                               auto event           = ::ksnp_server_event_keep_alive{};
                               std::ranges::copy(msg.key_stream_id, std::begin(event.stream_id));
@@ -313,6 +318,9 @@ auto server::process_message(message const &msg) -> std::optional<server_event>
                                       return this->on_error(ksnp_error_code::KSNP_PROT_E_EXCESSIVE_CAPACITY);
                                   }
                                   this->client_capacity += msg.additional_capacity;
+                                  if (this->in_shutdown) {
+                                      return std::nullopt;
+                                  }
                                   return ::ksnp_server_event_new_capacity{
                                       .additional_capacity = msg.additional_capacity,
                                       .current_capacity    = this->client_capacity,
