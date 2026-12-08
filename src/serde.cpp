@@ -1128,7 +1128,7 @@ void message_context::write_qos_parameters(ksnp_stream_qos_params const *params)
     this->write_json(obj, json_ser_flag::with_length);
 }
 
-[[nodiscard]] auto message_context::want_read() const noexcept -> bool
+auto message_context::want_read() const noexcept -> bool
 try {
     if (this->eof) {
         return false;
@@ -1173,7 +1173,7 @@ auto message_context::read_data(std::span<unsigned char const> data) -> size_t
     return appended;
 }
 
-[[nodiscard]] auto message_context::want_write() const noexcept -> bool
+auto message_context::want_write() const noexcept -> bool
 {
     return !this->output_data.empty();
 }
