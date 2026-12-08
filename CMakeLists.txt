@@ -23,7 +23,7 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "GN
   add_compile_options(-W -Wall -Wextra -pedantic)
   add_compile_options($<$<CONFIG:Release>:-ffile-prefix-map="${CMAKE_CURRENT_SOURCE_DIR}=.">)
   if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-    add_compile_options(-Wunsafe-buffer-usage -fsafe-buffer-usage-suggestions)
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wunsafe-buffer-usage> $<$<COMPILE_LANGUAGE:CXX>:-fsafe-buffer-usage-suggestions>)
   endif ()
 elseif (MSVC)
   add_compile_options(/W4)
