@@ -204,7 +204,8 @@ class server_event
                           ksnp_server_event_new_capacity,
                           ksnp_server_event_error>
 {
-private:
+public:
+    /** @brief The underlying std::variant type. */
     using base = std::variant<ksnp_server_event_handshake,
                               ksnp_server_event_open_stream,
                               ksnp_server_event_close_stream,
@@ -213,7 +214,6 @@ private:
                               ksnp_server_event_new_capacity,
                               ksnp_server_event_error>;
 
-public:
     using base::base;
     using base::operator=;
 

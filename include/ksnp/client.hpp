@@ -21,7 +21,8 @@ class client_event
                           ksnp_client_event_keep_alive,
                           ksnp_client_event_error>
 {
-private:
+public:
+    /** @brief The underlying std::variant type. */
     using base = std::variant<ksnp_client_event_handshake,
                               ksnp_client_event_stream_open,
                               ksnp_client_event_stream_close,
@@ -30,7 +31,6 @@ private:
                               ksnp_client_event_keep_alive,
                               ksnp_client_event_error>;
 
-public:
     using base::base;
     using base::operator=;
 

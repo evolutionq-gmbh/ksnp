@@ -592,6 +592,7 @@ class message
                           ksnp_msg_error>
 {
 public:
+    /** @brief The underlying std::variant type. */
     using base = std::variant<ksnp_msg_version,
                               ksnp_msg_open_stream,
                               ksnp_msg_open_stream_reply,
