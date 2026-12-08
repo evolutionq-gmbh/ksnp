@@ -74,9 +74,9 @@ public:
     /** @brief Move constructor. */
     base_exception(base_exception &&)      = default;
 
-    /** @brief Copy assignment operation. */
+    /** @brief Copy assignment operator. */
     auto operator=(base_exception const &) -> base_exception & = default;
-    /** @brief Move assignment operation. */
+    /** @brief Move assignment operator. */
     auto operator=(base_exception &&) -> base_exception &      = default;
 
     ~base_exception() override = default;
@@ -156,13 +156,13 @@ public:
           )
     {}
 
-    /** Copy constructor. */
+    /** @brief Copy constructor. */
     exception(exception const &)                     = default;
-    /** Move constructor. */
+    /** @brief Move constructor. */
     exception(exception &&)                          = default;
-    /** Copy assignment operator. */
+    /** @brief Copy assignment operator. */
     auto operator=(exception const &) -> exception & = default;
-    /** Move assignment operator. */
+    /** @brief Move assignment operator. */
     auto operator=(exception &&) -> exception &      = default;
 
     ~exception() override = default;
@@ -200,13 +200,13 @@ public:
           )
     {}
 
-    /** Copy constructor. */
+    /** @brief Copy constructor. */
     protocol_exception(protocol_exception const &)                     = default;
-    /** Move constructor. */
+    /** @brief Move constructor. */
     protocol_exception(protocol_exception &&)                          = default;
-    /** Copy assignment operator. */
+    /** @brief Copy assignment operator. */
     auto operator=(protocol_exception const &) -> protocol_exception & = default;
-    /** Move assignment operator. */
+    /** @brief Move assignment operator. */
     auto operator=(protocol_exception &&) -> protocol_exception &      = default;
 
     ~protocol_exception() override = default;
@@ -237,13 +237,13 @@ class version_exception : public std::exception
 public:
     using std::exception::exception;
 
-    /** Copy constructor. */
+    /** @brief Copy constructor. */
     version_exception(version_exception const &)                     = default;
-    /** Move constructor. */
+    /** @brief Move constructor. */
     version_exception(version_exception &&)                          = default;
-    /** Copy assignment operator. */
+    /** @brief Copy assignment operator. */
     auto operator=(version_exception const &) -> version_exception & = default;
-    /** Move assignment operator. */
+    /** @brief Move assignment operator. */
     auto operator=(version_exception &&) -> version_exception &      = default;
 
     ~version_exception() override = default;

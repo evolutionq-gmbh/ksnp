@@ -232,7 +232,7 @@ public:
 };
 
 /**
- * @struct server
+ * @class server
  * @brief A type for managing the protocol state machine and messages for server
  * connections.
  *

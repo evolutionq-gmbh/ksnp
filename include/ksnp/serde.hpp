@@ -23,11 +23,11 @@ private:
     ksnp_buffer *buf;
 
 public:
-    /** Buffer element type. */
+    /** @brief Buffer element type. */
     using element_type    = unsigned char;
-    /** Buffer size type. */
+    /** @brief Buffer size type. */
     using size_type       = size_t;
-    /** Buffer pointer difference type. */
+    /** @brief Buffer pointer difference type. */
     using difference_type = std::ptrdiff_t;
 
     /**
@@ -307,7 +307,7 @@ class json_obj : json_ptr
 {
 
 public:
-    /** Constructor. */
+    /** @brief Constructor. */
     json_obj() = default;
 
     /**
@@ -365,7 +365,7 @@ private:
     ksnp_address address;
 
 public:
-    /** Constructor. */
+    /** @brief Constructor. */
     stream_address() : address{.sae = nullptr, .network = nullptr}
     {}
 
