@@ -183,7 +183,7 @@ void ksnp_message_context_destroy(struct ksnp_message_context *context) NOEXCEPT
  * @return false if some message data is available for reading, or EOF was
  * reached.
  */
-bool ksnp_message_context_want_read(struct ksnp_message_context *ctx) NOEXCEPT;
+bool ksnp_message_context_want_read(struct ksnp_message_context const *ctx) NOEXCEPT;
 
 /**
  * @brief Read data from a buffer and check for additional messages.
@@ -229,7 +229,7 @@ NODISCARD ksnp_error ksnp_message_context_read_data(struct ksnp_message_context 
  * ksnp_message_context_write_data() should be called as soon as possible.
  * @return false if no data is available to be written.
  */
-bool ksnp_message_context_want_write(struct ksnp_message_context *ctx) NOEXCEPT;
+bool ksnp_message_context_want_write(struct ksnp_message_context const *ctx) NOEXCEPT;
 
 /**
  * @brief Write pending message data to a buffer.

@@ -1527,7 +1527,7 @@ void ksnp_message_context_destroy(struct ksnp_message_context *context) noexcept
     delete context;
 }
 
-auto ksnp_message_context_want_read(struct ksnp_message_context *ctx) noexcept -> bool
+auto ksnp_message_context_want_read(struct ksnp_message_context const *ctx) noexcept -> bool
 {
     return ctx->want_read();
 }
@@ -1585,7 +1585,7 @@ try {
 }
 CATCH_ALL
 
-auto ksnp_message_context_want_write(struct ksnp_message_context *ctx) noexcept -> bool
+auto ksnp_message_context_want_write(struct ksnp_message_context const *ctx) noexcept -> bool
 {
     return ctx->want_write();
 }
