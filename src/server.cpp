@@ -590,7 +590,7 @@ try {
     if (auto evt = server->next_event()) {
         *event = evt->into_event();
     } else {
-        *event = ::ksnp_server_event{.type = ksnp_server_event_type::KSNP_SERVER_EVENT_NONE, .none = {}};
+        *event = ksnp_server_event{.type = ksnp_server_event_type::KSNP_SERVER_EVENT_NONE, .none = {}};
     }
     return ksnp_error::KSNP_E_NO_ERROR;
 }

@@ -472,13 +472,12 @@ try {
 }
 CATCH_ALL
 
-auto ksnp_client_next_event(struct ksnp_client *client, ksnp_client_event *event_ptr) noexcept -> ksnp_error
+auto ksnp_client_next_event(struct ksnp_client *client, ksnp_client_event *event) noexcept -> ksnp_error
 try {
-    auto event = client->next_event();
-    if (event.has_value()) {
-        *event_ptr = event->into_event();
+    if (auto evt = client->next_event()) {
+        *event = evt->into_event();
     } else {
-        *event_ptr = ksnp_client_event{.type = ksnp_client_event_type::KSNP_CLIENT_EVENT_NONE, .none = {}};
+        *event = ksnp_client_event{.type = ksnp_client_event_type::KSNP_CLIENT_EVENT_NONE, .none = {}};
     }
     return ksnp_error::KSNP_E_NO_ERROR;
 }
