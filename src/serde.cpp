@@ -1372,7 +1372,7 @@ auto message_context::parse_message(uint16_t                 type,  // NOLINT(re
     return *ksnp::message::from_message(msg);
 }
 
-void message_context::write_message(  // NOLINT: readability-function-cognitive-complexity
+void message_context::write_message(  // NOLINT(readability-function-cognitive-complexity)
     struct ksnp_message const *message)
 {
     assert(message != nullptr);

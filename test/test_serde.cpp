@@ -167,9 +167,10 @@ BOOST_AUTO_TEST_CASE(test_message_context_partial_write)
 namespace
 {
 
-std::string const test_string = "abcdefghijkl";  // NOLINT cert-err58-cpp
+std::string const test_string = "abcdefghijkl";  // NOLINT(bugprone-throwing-static-initialization, cert-err58-cpp)
 
-json_ptr const test_extension{[]() noexcept -> struct json_object * {  // NOLINT cert-err58-cpp
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization, cert-err58-cpp)
+json_ptr const test_extension{[]() noexcept -> struct json_object * {
     static constexpr int magic_val = 42;
     auto                *obj       = json_object_new_object();
     json_object_object_add(obj, "myval", json_object_new_int(magic_val));
@@ -358,7 +359,7 @@ ksnp_stream_qos_params const qos_params_bad_chunk_list{
     .extensions     = nullptr,
 };
 
-std::string const large_string(0xFFFF, '*');  // NOLINT cert-err58-cpp
+std::string const large_string(0xFFFF, '*');  // NOLINT(bugprone-throwing-static-initialization, cert-err58-cpp)
 
 ksnp_stream_open_params const req_params_too_large{
     .stream_id           = {},

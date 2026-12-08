@@ -747,7 +747,7 @@ public:
      * data. The pointer must remain valid for the lifetime of the message
      * context.
      */
-    message_context(ksnp_buffer *read_buffer,  // NOLINT: bugprone-easily-swappable-parameters
+    message_context(ksnp_buffer *read_buffer,  // NOLINT(bugprone-easily-swappable-parameters)
                     ksnp_buffer *write_buffer)
         : input_data(read_buffer)
         , output_data(write_buffer)

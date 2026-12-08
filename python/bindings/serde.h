@@ -307,7 +307,7 @@ public:
     virtual auto consume_py(std::size_t /*count*/) -> void
     {}
 
-    virtual auto append_py(nb::memoryview const & /*data*/) -> std::size_t  // NOLINT, ignore no_return
+    virtual auto append_py(nb::memoryview const & /*data*/) -> std::size_t
     {
         throw std::bad_alloc();
     }

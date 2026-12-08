@@ -208,7 +208,8 @@ auto server::next_event() -> std::optional<server_event>
     }
 }
 
-auto server::process_message(message const &msg) -> std::optional<server_event>
+auto server::process_message(message const &msg)  // NOLINT(readability-function-cognitive-complexity)
+    -> std::optional<server_event>
 {
     if (this->stream_state == stream_state::error) {
         return std::nullopt;
@@ -378,7 +379,7 @@ void server::open_stream_fail(ksnp_status_code reason, struct ksnp_stream_qos_pa
 
 auto server::close_stream() -> ksnp_stream *
 {
-    if (!(this->stream_state == stream_state::open  // NOLINT: readability-simplify-boolean-expr
+    if (!(this->stream_state == stream_state::open  // NOLINT(readability-simplify-boolean-expr)
           || (this->stream_state == stream_state::closing && this->current_stream))
         || this->current_action) {
         throw ksnp::exception(ksnp_error::KSNP_E_INVALID_OPERATION);
