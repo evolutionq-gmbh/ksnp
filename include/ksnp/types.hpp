@@ -2,10 +2,12 @@
 
 #include <concepts>
 #include <exception>
+#include <string_view>
+#include <version>
+
 #ifdef __cpp_lib_source_location
 #include <source_location>
 #endif
-#include <string_view>
 
 #include "ksnp/types.h"
 
@@ -99,6 +101,18 @@ public:
     {
         return this->desc;
     }
+
+#ifdef __cpp_lib_source_location
+    /**
+     * @brief Get the source location where the exception was created.
+     *
+     * @return Source location associated with this exception.
+     */
+    [[nodiscard]] auto where() const noexcept -> std::source_location const &
+    {
+        return this->loc;
+    }
+#endif
 
     /**
      * @brief Exception description.

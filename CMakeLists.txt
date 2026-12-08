@@ -164,7 +164,7 @@ if (BUILD_DOCS AND Doxygen_FOUND)
   set(DOXYGEN_ENABLE_PREPROCESSING YES)
   set(DOXYGEN_MACRO_EXPANSION YES)
   set(DOXYGEN_EXPAND_ONLY_PREDEF YES)
-  set(DOXYGEN_PREDEFINED "ENUM_TYPE(x,y)=enum x: y" "ENUM_TYPE_T(x,y)=typedef y x;" "NODISCARD=[[nodiscard]]" "NOEXCEPT=")
+  set(DOXYGEN_PREDEFINED "ENUM_TYPE(x,y)=enum x: y" "ENUM_TYPE_T(x,y)=typedef y x;" "NODISCARD=[[nodiscard]]" "NOEXCEPT=" "__cpp_lib_source_location=201907L")
   set(DOXYGEN_EXCLUDE_SYMBOLS "ENUM_TYPE" "ENUM_TYPE_T" "NODISCARD" "NOEXCEPT" "unused")
 
   doxygen_add_docs(api_docs "${CMAKE_CURRENT_LIST_DIR}/README.md" "include/" ALL)
