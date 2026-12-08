@@ -487,7 +487,7 @@ struct ksnp_protocol_error {
  * returned from one of the API functions.
  * @return A pointer to a static string with the description.
  */
-char const *ksnp_error_description(ksnp_error error);
+char const *ksnp_error_description(ksnp_error error) NOEXCEPT;
 
 /**
  * @brief Get a description for a message status code.
@@ -499,7 +499,7 @@ char const *ksnp_error_description(ksnp_error error);
  * @return A pointer to a static string with the description.
  * @return NULL if the status code is not known.
  */
-char const *ksnp_status_code_description(ksnp_status_code code);
+char const *ksnp_status_code_description(ksnp_status_code code) NOEXCEPT;
 
 /**
  * @brief Get a description for a protocol error code.
@@ -511,7 +511,7 @@ char const *ksnp_status_code_description(ksnp_status_code code);
  * @return A pointer to a static string with the description.
  * @return NULL if the protocol error is not known.
  */
-char const *ksnp_protocol_error_description(ksnp_error_code code);
+char const *ksnp_protocol_error_description(ksnp_error_code code) NOEXCEPT;
 
 // NOLINTEND(modernize-use-trailing-return-type, bugprone-macro-parentheses, cppcoreguidelines-macro-usage,
 // performance-enum-size)

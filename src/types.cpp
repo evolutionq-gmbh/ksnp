@@ -1,6 +1,6 @@
 #include "ksnp/types.h"
 
-auto ksnp_status_code_description(ksnp_status_code code) -> char const *
+auto ksnp_status_code_description(ksnp_status_code code) noexcept -> char const *
 {
     switch (code) {  // NOLINT(hicpp-multiway-paths-covered)
     case ksnp_status_code::KSNP_STATUS_SUCCESS:
@@ -40,7 +40,7 @@ auto ksnp_status_code_description(ksnp_status_code code) -> char const *
     }
 }
 
-auto ksnp_protocol_error_description(ksnp_error_code code) -> char const *
+auto ksnp_protocol_error_description(ksnp_error_code code) noexcept -> char const *
 {
     switch (code) {
     case ksnp_error_code::KSNP_PROT_E_UNKNOWN_ERROR:
@@ -82,7 +82,7 @@ auto ksnp_protocol_error_description(ksnp_error_code code) -> char const *
     }
 }
 
-auto ksnp_error_description(ksnp_error error) -> char const *
+auto ksnp_error_description(ksnp_error error) noexcept -> char const *
 {
     switch (error) {
     case ksnp_error::KSNP_E_NO_ERROR:

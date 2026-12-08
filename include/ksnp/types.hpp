@@ -122,7 +122,7 @@ public:
      */
     [[nodiscard]] auto what() const noexcept -> char const * override
     {
-        return this->desc != nullptr ? this->desc : "";
+        return this->desc != nullptr ? this->desc : "unknown error";
     }
 };
 
@@ -219,7 +219,11 @@ public:
      */
     [[nodiscard]] auto what() const noexcept -> char const * override
     {
-        return this->description() != nullptr ? this->description() : ksnp_protocol_error_description(this->code());
+        if (auto const *desc = this->description(); desc != nullptr) {
+            return desc;
+        }
+        auto const *desc = ksnp_protocol_error_description(this->code());
+        return desc != nullptr ? desc : "unknown protocol error";
     }
 };
 
