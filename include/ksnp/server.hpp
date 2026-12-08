@@ -1,6 +1,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -41,16 +42,44 @@ public:
     {}
 
     /** @brief Copy the given stream into this instance. */
-    simple_stream(simple_stream const &) = default;
+    simple_stream(simple_stream const &other)
+        : ksnp_stream(other)
+        , provisioned_data(other.provisioned_data)
+        , prev_read(other.prev_read)
+    {
+        this->user_data = this;
+    }
+
     /** @brief Move the given stream into this instance. */
-    simple_stream(simple_stream &&)      = default;
+    simple_stream(simple_stream &&other) noexcept
+        : ksnp_stream(other)
+        , provisioned_data(std::move(other.provisioned_data))
+        , prev_read(std::exchange(other.prev_read, 0))
+    {
+        this->user_data = this;
+    }
 
     ~simple_stream() = default;
 
     /** @brief Copy the given stream into this instance. */
-    auto operator=(simple_stream const &) -> simple_stream & = default;
+    auto operator=(simple_stream const &other) -> simple_stream &  // NOLINT(cert-oop54-cpp)
+    {
+        ksnp_stream::operator=(other);
+        this->provisioned_data = other.provisioned_data;
+        this->prev_read        = other.prev_read;
+        this->user_data        = this;
+        return *this;
+    }
+
     /** @brief Move the given stream into this instance. */
-    auto operator=(simple_stream &&) -> simple_stream &      = default;
+    auto operator=(simple_stream &&other) noexcept -> simple_stream &
+    {
+        ksnp_stream::operator=(other);
+        this->provisioned_data = std::move(other.provisioned_data);
+        this->prev_read        = std::exchange(other.prev_read, 0);
+        this->user_data        = this;
+        return *this;
+    }
 
     /**
      * @brief Insert additional key data into the stream.
