@@ -140,10 +140,10 @@ public:
     {
         auto written = len;
         if (auto err = this->buf->append(this->buf, data, &written); err != ksnp_error::KSNP_E_NO_ERROR) {
-            throw exception(err);
+            throw ksnp::exception(err);
         }
         if (len != written) {
-            throw exception(ksnp_error::KSNP_E_INSUFFICIENT_BUFFER);
+            throw ksnp::exception(ksnp_error::KSNP_E_INSUFFICIENT_BUFFER);
         }
     }
 
@@ -157,7 +157,7 @@ public:
     void append(unsigned char const *data, size_t *len)
     {
         if (auto err = this->buf->append(this->buf, data, len); err != ksnp_error::KSNP_E_NO_ERROR) {
-            throw exception(err);
+            throw ksnp::exception(err);
         }
     }
 

@@ -161,7 +161,7 @@ auto message::from_message(::ksnp_message msg) -> std::optional<message>
     case ksnp_message_type::KSNP_MSG_NONE:
         return std::nullopt;
     default:
-        throw exception(ksnp_error::KSNP_E_INVALID_MESSAGE_TYPE);
+        throw ksnp::exception(ksnp_error::KSNP_E_INVALID_MESSAGE_TYPE);
     }
 }
 }  // namespace ksnp
@@ -585,10 +585,10 @@ requires std::convertible_to<decltype(std::declval<QosExpectedValue>().range.min
 #pragma clang unsafe_buffer_usage end
 #endif
         if (list.empty()) {
-            throw exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
+            throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
         }
         if (!std::in_range<int>(list.size())) {
-            throw exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
+            throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
         }
         auto array_obj = json_ptr(check_alloc(json_object_new_array_ext(static_cast<int>(list.size()))));
         for (auto item: list) {
@@ -1019,7 +1019,7 @@ void message_context::write_json(json_object *obj, json_ser_flag flag)
     auto const      *json_ptr = check_alloc(json_object_to_json_string_length(obj, JSON_C_TO_STRING_PLAIN, &json_len));
     std::string_view json(json_ptr, json_len);
     if (!std::in_range<uint16_t>(json_len)) {
-        throw exception(ksnp_error::KSNP_E_SER_JSON_TOO_LARGE);
+        throw ksnp::exception(ksnp_error::KSNP_E_SER_JSON_TOO_LARGE);
     }
     if (flag == json_ser_flag::with_length) {
         this->write_u16(static_cast<uint16_t>(json_len));
@@ -1156,7 +1156,7 @@ auto message_context::read_data(std::span<unsigned char const> data) -> size_t
     this->free_last_message();
     if (data.empty()) {
         if (this->eof) {
-            throw exception(ksnp_error::KSNP_E_INVALID_OPERATION);
+            throw ksnp::exception(ksnp_error::KSNP_E_INVALID_OPERATION);
         }
         this->eof = true;
         return 0;
@@ -1167,7 +1167,7 @@ auto message_context::read_data(std::span<unsigned char const> data) -> size_t
     if (appended < data.size() && this->want_read()) {
         // If the buffer is full and no message is ready, report an error
         // as no progress can be made.
-        throw exception(ksnp_error::KSNP_E_INSUFFICIENT_BUFFER);
+        throw ksnp::exception(ksnp_error::KSNP_E_INSUFFICIENT_BUFFER);
     }
 
     return appended;
@@ -1479,7 +1479,7 @@ void message_context::write_message(  // NOLINT(readability-function-cognitive-c
         }
         case ksnp_message_type::KSNP_MSG_NONE:
         default:
-            throw exception(ksnp_error::KSNP_E_INVALID_MESSAGE_TYPE);
+            throw ksnp::exception(ksnp_error::KSNP_E_INVALID_MESSAGE_TYPE);
         }
 
         // Check that message length fits into a uint16_t.

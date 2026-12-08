@@ -88,7 +88,7 @@ auto server_event::from_event(ksnp_server_event event) -> std::optional<server_e
     case ksnp_server_event_type::KSNP_SERVER_EVENT_ERROR:
         return event.error;
     default:
-        throw exception(ksnp_error::KSNP_E_INVALID_EVENT_TYPE);
+        throw ksnp::exception(ksnp_error::KSNP_E_INVALID_EVENT_TYPE);
     }
 }
 
@@ -476,7 +476,7 @@ void server::close_connection(ksnp_close_direction dir)
     bool close_read  = dir == ksnp_close_direction::KSNP_CLOSE_READ || dir == ksnp_close_direction::KSNP_CLOSE_BOTH;
     bool close_write = dir == ksnp_close_direction::KSNP_CLOSE_WRITE || dir == ksnp_close_direction::KSNP_CLOSE_BOTH;
     if (!close_read && !close_write) {
-        throw exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
+        throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
     }
 
     if (close_read) {
@@ -485,7 +485,7 @@ void server::close_connection(ksnp_close_direction dir)
 
     if (close_write) {
         if (this->in_shutdown) {
-            throw exception(ksnp_error::KSNP_E_INVALID_OPERATION);
+            throw ksnp::exception(ksnp_error::KSNP_E_INVALID_OPERATION);
         }
         this->in_shutdown    = true;
         this->give_eof       = true;
