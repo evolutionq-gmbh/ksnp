@@ -195,7 +195,11 @@ public:
     {}
 
     /** @brief Copy constructor. */
-    vector_buffer(vector_buffer const &) = default;
+    vector_buffer(vector_buffer const &other) : ksnp_buffer(other), std::vector<unsigned char>(other)
+    {
+        this->user_data = this;
+    }
+
     /** @brief Move constructor. */
     vector_buffer(vector_buffer &&other) noexcept
         : ksnp_buffer(std::move(other))
