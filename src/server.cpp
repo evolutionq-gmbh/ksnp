@@ -216,127 +216,132 @@ auto server::process_message(message const &msg)  // NOLINT(readability-function
     }
 
     if (!this->version) {
-        overloads version_msg_visitor{[this](::ksnp_msg_error msg) -> std::optional<server_event> {
-                                          this->stream_state = stream_state::error;
-                                          return ksnp_server_event_error{.code        = msg.code,
-                                                                         .description = nullptr,
-                                                                         .stream      = this->current_stream.release()};
-                                      },
-                                      [this](::ksnp_msg_version msg) -> std::optional<server_event> {
-                                          if (msg.minimum_version != ksnp_protocol_version::PROTOCOL_V1
-                                              || msg.maximum_version < ksnp_protocol_version::PROTOCOL_V1) {
-                                              throw version_exception();
-                                          }
-                                          this->version = ksnp_protocol_version::PROTOCOL_V1;
-                                          return ::ksnp_server_event_handshake{
-                                              .protocol = *this->version,
-                                          };
-                                      },
-                                      [this](auto) -> std::optional<server_event> {
-                                          return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
-                                      }};
+        auto const version_msg_visitor = overloads{
+            [this](::ksnp_msg_error msg) -> std::optional<server_event> {
+                this->stream_state = stream_state::error;
+                return ksnp_server_event_error{
+                    .code        = msg.code,
+                    .description = nullptr,
+                    .stream      = this->current_stream.release(),
+                };
+            },
+            [this](::ksnp_msg_version msg) -> std::optional<server_event> {
+                if (msg.minimum_version != ksnp_protocol_version::PROTOCOL_V1
+                    || msg.maximum_version < ksnp_protocol_version::PROTOCOL_V1) {
+                    throw version_exception();
+                }
+                this->version = ksnp_protocol_version::PROTOCOL_V1;
+                return ::ksnp_server_event_handshake{
+                    .protocol = *this->version,
+                };
+            },
+            [this](auto) -> std::optional<server_event> {
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+            },
+        };
         return std::visit(version_msg_visitor, static_cast<message::base const &>(msg));
     }
 
-    overloads msg_visitor{[this](::ksnp_msg_error msg) -> std::optional<server_event> {
-                              this->stream_state = stream_state::error;
-                              return ksnp_server_event_error{
-                                  .code        = msg.code,
-                                  .description = nullptr,
-                                  .stream      = this->current_stream.release(),
-                              };
-                          },
-                          [this](::ksnp_msg_open_stream msg) -> std::optional<server_event> {
-                              if (this->stream_state != stream_state::closed) {
-                                  return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
-                              }
-                              this->client_capacity = msg.parameters->capacity;
-                              if (this->in_shutdown) {
-                                  return std::nullopt;
-                              }
-                              this->current_action = action::opening;
-                              return ::ksnp_server_event_open_stream{
-                                  .parameters = msg.parameters,
-                              };
-                          },
-                          [this](::ksnp_msg_close_stream) -> std::optional<server_event> {
-                              switch (this->stream_state) {
-                              case stream_state::closed:
-                                  return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
-                              case stream_state::open:
-                                  this->stream_state = stream_state::closed;
-                                  this->push_message(ksnp_msg_close_stream_reply{});
-                                  return ::ksnp_server_event_close_stream{
-                                      .stream = this->current_stream.release(),
-                                  };
-                              case stream_state::suspending:
-                              case stream_state::closing:
-                                  this->stream_state = stream_state::closed;
-                                  return std::nullopt;
-                              case stream_state::error:
-                              default:
-                                  throw std::logic_error("invalid stream state");
-                              }
-                          },
-                          [this](::ksnp_msg_suspend_stream msg) -> std::optional<server_event> {
-                              switch (this->stream_state) {
-                              case stream_state::closed:
-                                  return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
-                              case stream_state::open:
-                                  if (this->in_shutdown) {
-                                      return std::nullopt;
-                                  }
-                                  this->current_action = action::suspending;
-                                  return ::ksnp_server_event_suspend_stream{
-                                      .timeout = msg.timeout,
-                                  };
-                              case stream_state::suspending:
-                                  this->stream_state = stream_state::closed;
-                                  return std::nullopt;
-                              case stream_state::closing:
-                                  return std::nullopt;
-                              case stream_state::error:
-                              default:
-                                  throw std::logic_error("invalid stream state");
-                              }
-                          },
-                          [this](::ksnp_msg_keep_alive_stream msg) -> std::optional<server_event> {
-                              if (this->in_shutdown) {
-                                  return std::nullopt;
-                              }
-                              this->current_action = action::keep_alive;
-                              auto event           = ::ksnp_server_event_keep_alive{};
-                              std::ranges::copy(msg.key_stream_id, std::begin(event.stream_id));
-                              return event;
-                          },
-                          [this](::ksnp_msg_capacity_notify msg) -> std::optional<server_event> {
-                              switch (this->stream_state) {
-                              case stream_state::closed:
-                                  return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
-                              case stream_state::open:
-                                  if (std::numeric_limits<uint32_t>::max() - this->client_capacity
-                                      < msg.additional_capacity) {
-                                      return this->on_error(ksnp_error_code::KSNP_PROT_E_EXCESSIVE_CAPACITY);
-                                  }
-                                  this->client_capacity += msg.additional_capacity;
-                                  if (this->in_shutdown) {
-                                      return std::nullopt;
-                                  }
-                                  return ::ksnp_server_event_new_capacity{
-                                      .additional_capacity = msg.additional_capacity,
-                                      .current_capacity    = this->client_capacity,
-                                  };
-                              case stream_state::suspending:
-                              case stream_state::closing:
-                                  return std::nullopt;
-                              case stream_state::error:
-                              default:
-                                  throw std::logic_error("invalid stream state");
-                              }
-                          },
-                          [this](auto) -> std::optional<server_event> {
-                              return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
-                          }};
+    auto const msg_visitor = overloads{
+        [this](::ksnp_msg_error msg) -> std::optional<server_event> {
+            this->stream_state = stream_state::error;
+            return ksnp_server_event_error{
+                .code        = msg.code,
+                .description = nullptr,
+                .stream      = this->current_stream.release(),
+            };
+        },
+        [this](::ksnp_msg_open_stream msg) -> std::optional<server_event> {
+            if (this->stream_state != stream_state::closed) {
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+            }
+            this->client_capacity = msg.parameters->capacity;
+            if (this->in_shutdown) {
+                return std::nullopt;
+            }
+            this->current_action = action::opening;
+            return ::ksnp_server_event_open_stream{
+                .parameters = msg.parameters,
+            };
+        },
+        [this](::ksnp_msg_close_stream) -> std::optional<server_event> {
+            switch (this->stream_state) {
+            case stream_state::closed:
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+            case stream_state::open:
+                this->stream_state = stream_state::closed;
+                this->push_message(ksnp_msg_close_stream_reply{});
+                return ::ksnp_server_event_close_stream{
+                    .stream = this->current_stream.release(),
+                };
+            case stream_state::suspending:
+            case stream_state::closing:
+                this->stream_state = stream_state::closed;
+                return std::nullopt;
+            case stream_state::error:
+            default:
+                throw std::logic_error("invalid stream state");
+            }
+        },
+        [this](::ksnp_msg_suspend_stream msg) -> std::optional<server_event> {
+            switch (this->stream_state) {
+            case stream_state::closed:
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+            case stream_state::open:
+                if (this->in_shutdown) {
+                    return std::nullopt;
+                }
+                this->current_action = action::suspending;
+                return ::ksnp_server_event_suspend_stream{
+                    .timeout = msg.timeout,
+                };
+            case stream_state::suspending:
+                this->stream_state = stream_state::closed;
+                return std::nullopt;
+            case stream_state::closing:
+                return std::nullopt;
+            case stream_state::error:
+            default:
+                throw std::logic_error("invalid stream state");
+            }
+        },
+        [this](::ksnp_msg_keep_alive_stream msg) -> std::optional<server_event> {
+            if (this->in_shutdown) {
+                return std::nullopt;
+            }
+            this->current_action = action::keep_alive;
+            auto event           = ::ksnp_server_event_keep_alive{};
+            std::ranges::copy(msg.key_stream_id, std::begin(event.stream_id));
+            return event;
+        },
+        [this](::ksnp_msg_capacity_notify msg) -> std::optional<server_event> {
+            switch (this->stream_state) {
+            case stream_state::closed:
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+            case stream_state::open:
+                if (std::numeric_limits<uint32_t>::max() - this->client_capacity < msg.additional_capacity) {
+                    return this->on_error(ksnp_error_code::KSNP_PROT_E_EXCESSIVE_CAPACITY);
+                }
+                this->client_capacity += msg.additional_capacity;
+                if (this->in_shutdown) {
+                    return std::nullopt;
+                }
+                return ::ksnp_server_event_new_capacity{
+                    .additional_capacity = msg.additional_capacity,
+                    .current_capacity    = this->client_capacity,
+                };
+            case stream_state::suspending:
+            case stream_state::closing:
+                return std::nullopt;
+            case stream_state::error:
+            default:
+                throw std::logic_error("invalid stream state");
+            }
+        },
+        [this](auto) -> std::optional<server_event> {
+            return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+        },
+    };
 
     return std::visit(msg_visitor, static_cast<message::base const &>(msg));
 }
