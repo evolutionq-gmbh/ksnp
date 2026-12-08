@@ -193,7 +193,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
                 };
             },
             [this](auto) -> std::optional<client_event> {
-                return on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
             },
         };
         return std::visit(version_msg_visitor, static_cast<message::base const &>(msg));
@@ -209,7 +209,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
         },
         [this](ksnp_msg_open_stream_reply msg) -> std::optional<client_event> {
             if (this->stream_state != stream_state::opening) {
-                return on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
             }
             if (msg.code == ksnp_status_code::KSNP_STATUS_SUCCESS) {
                 this->stream_state = stream_state::open;
@@ -229,7 +229,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
             case stream_state::opening:
             case stream_state::suspending:
             case stream_state::open:
-                return on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
             case stream_state::closing:
                 this->stream_state = stream_state::closed;
                 return ::ksnp_client_event_stream_close{
@@ -245,7 +245,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
             switch (this->stream_state) {
             case stream_state::closed:
             case stream_state::opening:
-                return on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
             case stream_state::open:
             case stream_state::suspending:
             case stream_state::closing:
@@ -265,7 +265,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
             case stream_state::opening:
             case stream_state::open:
             case stream_state::closing:
-                return on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
             case stream_state::suspending:
                 if (msg.code == ksnp_status_code::KSNP_STATUS_SUCCESS) {
                     this->stream_state = stream_state::closed;
@@ -291,7 +291,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
             switch (this->stream_state) {
             case stream_state::closed:
             case stream_state::opening:
-                return on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
             case stream_state::closing:
                 return std::nullopt;
             case stream_state::open:
@@ -313,7 +313,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
             switch (this->stream_state) {
             case stream_state::open:
                 if (msg.key_data.len % this->chunk_size != 0 || this->registered_capacity < msg.key_data.len) {
-                    return on_error(ksnp_error_code::KSNP_PROT_E_INVALID_CHUNK);
+                    return this->on_error(ksnp_error_code::KSNP_PROT_E_INVALID_CHUNK);
                 }
                 this->registered_capacity -= msg.key_data.len;
                 return ::ksnp_client_event_key_data{
@@ -326,7 +326,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
                 return std::nullopt;
             case stream_state::closed:
             case stream_state::opening:
-                return on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+                return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
             case stream_state::error:
             default:
                 throw std::logic_error("invalid stream state");
@@ -339,7 +339,7 @@ auto client::process_message(message const &msg)  // NOLINT(readability-function
             };
         },
         [this](auto) -> std::optional<client_event> {
-            return on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
+            return this->on_error(ksnp_error_code::KSNP_PROT_E_UNEXPECTED_MESSAGE);
         },
     };
 

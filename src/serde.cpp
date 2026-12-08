@@ -1087,7 +1087,7 @@ void message_context::write_qos_parameters(ksnp_stream_qos_params const *params)
 {
     if (params == nullptr) {
         // No JSON payload
-        write_u16(0);
+        this->write_u16(0);
         return;
     }
 
@@ -1153,7 +1153,7 @@ try {
 
 auto message_context::read_data(std::span<unsigned char const> data) -> size_t
 {
-    free_last_message();
+    this->free_last_message();
     if (data.empty()) {
         if (this->eof) {
             throw exception(ksnp_error::KSNP_E_INVALID_OPERATION);
@@ -1193,7 +1193,7 @@ auto message_context::write_data(std::span<unsigned char> data) -> size_t
 auto message_context::next_message() -> std::optional<message>
 {
     // Clear previous message first, if any
-    free_last_message();
+    this->free_last_message();
 
     auto data = this->input_data.contents();
 
@@ -1245,7 +1245,7 @@ auto message_context::parse_message(uint16_t                 type,  // NOLINT(re
         }
         break;
     case ksnp_message_type::KSNP_MSG_OPEN_STREAM: {
-        auto json_params = load_next_json(data, data.size());
+        auto json_params = this->load_next_json(data, data.size());
         if (!json_params) {
             throw ksnp::protocol_exception(ksnp_error_code::KSNP_PROT_E_JSON_MISSING);
         }
@@ -1262,7 +1262,7 @@ auto message_context::parse_message(uint16_t                 type,  // NOLINT(re
             .message    = nullptr,
         };
         auto json_len    = load_next_u16(data);
-        auto json_params = load_next_json(data, json_len);
+        auto json_params = this->load_next_json(data, json_len);
         if (msg.open_stream_reply.code == ksnp_status_code::KSNP_STATUS_SUCCESS) {
             if (!json_params) {
                 throw ksnp::protocol_exception(ksnp_error_code::KSNP_PROT_E_JSON_MISSING);
@@ -1280,7 +1280,7 @@ auto message_context::parse_message(uint16_t                 type,  // NOLINT(re
             // Message is only allowed if code != 0. If there is message
             // data after the JSON parameter for code == 0, we will throw
             // an unexpected data exception.
-            msg.open_stream_reply.message = load_next_string(data);
+            msg.open_stream_reply.message = this->load_next_string(data);
         }
         break;
     }
@@ -1293,7 +1293,7 @@ auto message_context::parse_message(uint16_t                 type,  // NOLINT(re
     case ksnp_message_type::KSNP_MSG_CLOSE_STREAM_NOTIFY:
         msg.close_stream_notify = ksnp_msg_close_stream_notify{
             .code    = load_next_enum<ksnp_status_code>(data),
-            .message = load_next_string(data),
+            .message = this->load_next_string(data),
         };
         break;
     case ksnp_message_type::KSNP_MSG_SUSPEND_STREAM:
@@ -1309,7 +1309,7 @@ auto message_context::parse_message(uint16_t                 type,  // NOLINT(re
         // present even though the status code indicates success, we will
         // throw an unexpected extra data exception.
         if (msg.suspend_stream_reply.code != ksnp_status_code::KSNP_STATUS_SUCCESS) {
-            msg.suspend_stream_reply.message = load_next_string(data);
+            msg.suspend_stream_reply.message = this->load_next_string(data);
         }
         break;
     case ksnp_message_type::KSNP_MSG_SUSPEND_STREAM_NOTIFY:
@@ -1335,7 +1335,7 @@ auto message_context::parse_message(uint16_t                 type,  // NOLINT(re
         // present even though the status code indicates success, we will
         // throw an unexpected extra data exception.
         if (msg.keep_alive_stream_reply.code != ksnp_status_code::KSNP_STATUS_SUCCESS) {
-            msg.keep_alive_stream_reply.message = load_next_string(data);
+            msg.keep_alive_stream_reply.message = this->load_next_string(data);
         }
         break;
     case ksnp_message_type::KSNP_MSG_CAPACITY_NOTIFY:
@@ -1348,7 +1348,7 @@ auto message_context::parse_message(uint16_t                 type,  // NOLINT(re
         }
         struct ksnp_cdata key_data = {.data = data.data(), .len = data_len};
         data                       = data.subspan(data_len);
-        json_obj payload           = load_next_json(data, data.size());
+        json_obj payload           = this->load_next_json(data, data.size());
         if (payload && json_object_get_type(*payload) != json_type_object) {
             throw ksnp::protocol_exception(ksnp_error_code::KSNP_PROT_E_BAD_JSON_TYPE);
         }
@@ -1380,40 +1380,40 @@ void message_context::write_message(  // NOLINT(readability-function-cognitive-c
 
     try {
         // Write message header, with a placeholder for the message length.
-        write_enum(message->type);
-        write_u16(0);
+        this->write_enum(message->type);
+        this->write_u16(0);
 
         // Write message body.
         switch (message->type) {
         case ksnp_message_type::KSNP_MSG_ERROR:
-            write_enum(message->error.code);
+            this->write_enum(message->error.code);
             break;
         case ksnp_message_type::KSNP_MSG_VERSION:
             if (message->version.minimum_version > message->version.maximum_version) {
                 throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
             }
-            write_enum(message->version.minimum_version);
-            write_enum(message->version.maximum_version);
+            this->write_enum(message->version.minimum_version);
+            this->write_enum(message->version.maximum_version);
             break;
         case ksnp_message_type::KSNP_MSG_OPEN_STREAM:
             if (message->open_stream.parameters == nullptr) {
                 throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
             }
-            write_parameters(message->open_stream.parameters);
+            this->write_parameters(message->open_stream.parameters);
             break;
         case ksnp_message_type::KSNP_MSG_OPEN_STREAM_REPLY:
-            write_enum(message->open_stream_reply.code);
+            this->write_enum(message->open_stream_reply.code);
             if (message->open_stream_reply.code == ksnp_status_code::KSNP_STATUS_SUCCESS) {
                 if (message->open_stream_reply.parameters.reply == nullptr) {
                     throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
                 }
-                write_reply_parameters(message->open_stream_reply.parameters.reply);
+                this->write_reply_parameters(message->open_stream_reply.parameters.reply);
                 if (message->open_stream_reply.message != nullptr) {
                     throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
                 }
             } else {
-                write_qos_parameters(message->open_stream_reply.parameters.qos);
-                write_message(message->open_stream_reply.message);
+                this->write_qos_parameters(message->open_stream_reply.parameters.qos);
+                this->write_message(message->open_stream_reply.message);
             }
             break;
         case ksnp_message_type::KSNP_MSG_CLOSE_STREAM:
@@ -1424,24 +1424,24 @@ void message_context::write_message(  // NOLINT(readability-function-cognitive-c
                 && message->close_stream_notify.message != nullptr) {
                 throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
             }
-            write_enum(message->close_stream_notify.code);
-            write_message(message->close_stream_notify.message);
+            this->write_enum(message->close_stream_notify.code);
+            this->write_message(message->close_stream_notify.message);
             break;
         case ksnp_message_type::KSNP_MSG_SUSPEND_STREAM:
-            write_u32(message->suspend_stream.timeout);
+            this->write_u32(message->suspend_stream.timeout);
             break;
         case ksnp_message_type::KSNP_MSG_SUSPEND_STREAM_REPLY:
             if (message->suspend_stream_reply.code == ksnp_status_code::KSNP_STATUS_SUCCESS
                 && message->suspend_stream_reply.message != nullptr) {
                 throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
             }
-            write_enum(message->suspend_stream_reply.code);
-            write_u32(message->suspend_stream_reply.timeout);
-            write_message(message->suspend_stream_reply.message);
+            this->write_enum(message->suspend_stream_reply.code);
+            this->write_u32(message->suspend_stream_reply.timeout);
+            this->write_message(message->suspend_stream_reply.message);
             break;
         case ksnp_message_type::KSNP_MSG_SUSPEND_STREAM_NOTIFY:
-            write_enum(message->suspend_stream_reply.code);
-            write_u32(message->suspend_stream_reply.timeout);
+            this->write_enum(message->suspend_stream_reply.code);
+            this->write_u32(message->suspend_stream_reply.timeout);
             break;
         case ksnp_message_type::KSNP_MSG_KEEP_ALIVE_STREAM:
             this->output_data.append_exact(std::begin(message->keep_alive_stream.key_stream_id),
@@ -1452,11 +1452,11 @@ void message_context::write_message(  // NOLINT(readability-function-cognitive-c
                 && message->keep_alive_stream_reply.message != nullptr) {
                 throw ksnp::exception(ksnp_error::KSNP_E_INVALID_ARGUMENT);
             }
-            write_enum(message->keep_alive_stream_reply.code);
-            write_message(message->keep_alive_stream_reply.message);
+            this->write_enum(message->keep_alive_stream_reply.code);
+            this->write_message(message->keep_alive_stream_reply.message);
             break;
         case ksnp_message_type::KSNP_MSG_CAPACITY_NOTIFY:
-            write_u32(message->capacity_notify.additional_capacity);
+            this->write_u32(message->capacity_notify.additional_capacity);
             break;
         case ksnp_message_type::KSNP_MSG_KEY_DATA_NOTIFY: {
             if (message->key_data_notify.parameters != nullptr
@@ -1470,10 +1470,10 @@ void message_context::write_message(  // NOLINT(readability-function-cognitive-c
 #ifdef __clang__
 #pragma clang unsafe_buffer_usage end
 #endif
-            write_u16(static_cast<uint16_t>(key_data.size()));
+            this->write_u16(static_cast<uint16_t>(key_data.size()));
             this->output_data.append_exact(key_data.data(), key_data.size());
             if (message->key_data_notify.parameters != nullptr) {
-                write_json(message->key_data_notify.parameters, json_ser_flag::plain);
+                this->write_json(message->key_data_notify.parameters, json_ser_flag::plain);
             }
             break;
         }

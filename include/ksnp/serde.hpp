@@ -686,18 +686,18 @@ private:
 
     void write_u16(std::uint16_t val)
     {
-        write_uint(val);
+        this->write_uint(val);
     }
 
     void write_u32(std::uint32_t val)
     {
-        write_uint(val);
+        this->write_uint(val);
     }
 
     template<typename T>
     void write_enum(T val)
     {
-        write_uint(static_cast<typename std::underlying_type_t<T>>(val));
+        this->write_uint(static_cast<typename std::underlying_type_t<T>>(val));
     }
 
     void write_json(json_object *obj, json_ser_flag flag);
