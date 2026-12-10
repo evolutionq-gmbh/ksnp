@@ -153,13 +153,13 @@ public:
 private:
     [[nodiscard]] static auto has_chunk_available_fn(ksnp_stream const *base_stream) noexcept -> bool
     {
-        return static_cast<simple_stream const *>(base_stream)->has_chunk();
+        return from_stream_ptr(base_stream)->has_chunk();
     }
 
     [[nodiscard]] static auto
     next_chunk_fn(ksnp_stream *base_stream, struct ksnp_cdata *data, uint16_t max_count) noexcept -> ksnp_error
     {
-        return static_cast<simple_stream *>(base_stream)->next_chunk(data, max_count);
+        return from_stream_ptr(base_stream)->next_chunk(data, max_count);
     }
 };
 

@@ -262,7 +262,7 @@ private:
 
     static void consume_fn(struct ksnp_buffer *buffer, size_t count) noexcept
     {
-        auto *self = static_cast<vector_buffer *>(buffer);
+        auto *self = from_buffer_ptr(buffer);
         self->erase(self->begin(), self->begin() + static_cast<std::vector<unsigned char>::difference_type>(count));
     }
 
@@ -271,7 +271,7 @@ private:
                           size_t              *len) noexcept  // NOLINT(readability-non-const-parameter)
         -> ksnp_error
     try {
-        auto *self = static_cast<vector_buffer *>(buffer);
+        auto *self = from_buffer_ptr(buffer);
 #ifdef __clang__
 #pragma clang unsafe_buffer_usage begin
 #endif
@@ -286,7 +286,7 @@ private:
 
     static void truncate_fn(struct ksnp_buffer *buffer, size_t size) noexcept
     {
-        static_cast<vector_buffer *>(buffer)->resize(size);
+        from_buffer_ptr(buffer)->resize(size);
     }
 };
 
